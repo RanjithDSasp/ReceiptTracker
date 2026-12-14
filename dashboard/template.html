@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Receipt Tracker • Spending overview</title>
+<style>/*STYLE*/</style></head>
+<body>
+<header><div class="wrap flex"><strong><i data-icon="receipt"></i>Receipt Tracker</strong>
+<div class="controls">
+<span id="mobileState" hidden>Offline</span>
+<button id="setup" hidden>Mobile setup</button>
+<button id="connect" hidden>Connect iPhone</button>
+<a id="export" href="Purchases.csv" download><i data-icon="download"></i>Export all CSV</a></div></div></header>
+<main class="wrap">
+<section class="flex intro"><div><h1>Spending overview</h1><div id="range"></div></div>
+<div class="controls"><select id="store" aria-label="Store"><option value="">All stores</option></select>
+<select id="year" aria-label="Year"><option value="">All years</option></select>
+<select id="month" aria-label="Month" hidden><option value="">All months</option></select>
+<select id="day" aria-label="Day" hidden><option value="">All days</option></select></div></section>
+<section id="monitor" hidden aria-label="Receipt monitoring">
+<div class="flex"><div class="controls"><strong id="watch">Watching Receipts</strong><span role="status" id="scanStatus"></span></div>
+<div class="controls"><button id="scan">Scan now</button><button id="review" aria-expanded="false" aria-controls="queue">Review or edit</button></div></div>
+<div id="queue" hidden></div>
+</section>
+<section class="stats">
+<article><i data-icon="wallet"></i><div>Total spent<b id="spent"></b></div></article>
+<article><i data-icon="receipt"></i><div>Receipts<b id="count"></b></div></article>
+<article><i data-icon="dollar"></i><div>Average per visit<b id="average"></b></div></article>
+</section>
+<section class="graphs">
+<article><div class="flex"><h2 id="title">Grocery bill history</h2>
+<div class="picker"><input id="product" type="search" role="combobox" autocomplete="off" aria-label="Search items for history" placeholder="Search items…" aria-expanded="false" aria-autocomplete="list" aria-controls="matches">
+<div id="matches" role="listbox" aria-label="Matching items" hidden></div></div></div>
+<div class="flex tools"><div id="period" class="seg"><button>Daily</button><button>Monthly</button><button>Yearly</button></div>
+<select id="metric" aria-label="Item metric" hidden><option>Unit price</option><option>Total spent</option></select></div>
+<div id="plot"></div><small id="note"></small></article>
+<article><h2>Spending by category</h2><div id="ring"></div><div id="legend"></div></article>
+</section>
+<article class="records"><div class="flex">
+<div class="tabs"><button id="receipts">Receipt history</button><button id="items">Items</button></div>
+<input type="search" id="query" placeholder="Search items…" aria-label="Search items" hidden>
+</div><div id="table"></div></article>
+</main>
+<script>const data=/*ROWS*/;
+/*SCRIPT*/</script></body></html>
