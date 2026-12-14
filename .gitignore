@@ -1,0 +1,12 @@
+/Receipts/*
+!/Receipts/.gitkeep
+/Deleted Receipts/
+/Dashboard.html
+/Purchases.csv
+*.sqlite*
+*.pfx
+*.key
+*.pem
+settings.json
+/acme/
+.env*

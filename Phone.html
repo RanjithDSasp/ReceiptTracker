@@ -1,0 +1,76 @@
+﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt Tracker • Add receipt</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f7f4;color:#163e34;font:17px/1.5 system-ui;margin:0;padding:26px 17px}main{max-width:480px;margin:auto}section{background:white;border:1px solid #d4e3dd;padding:22px;border-radius:22px;margin:24px 0}h1{font-size:27px;letter-spacing:-1px}strong{font-size:36px;letter-spacing:4px}button,label{display:block;width:100%;padding:14px 8px;text-align:center;font:600 17px system-ui;color:white;background:#086c56;border:0;border-radius:12px;margin:14px 0}label+label,#end{background:#e2efe9;color:#124f40}button:disabled{opacity:.5}img{max-height:45vh;max-width:100%;display:block;margin:auto}p,small{color:#486158}[hidden]{display:none}</style>
+<main><b>Receipt Tracker</b>
+<section><h1 id="title">Connect to laptop</h1>
+<strong id="code"></strong><p id="message" role="status">Checking the QR code…</p>
+<div id="picker" hidden><label>Take photo<input hidden type="file" accept="image/*" capture="environment"></label>
+<label>Choose from Photos<input hidden type="file" accept="image/*"></label>
+<img alt="Receipt preview" hidden><button id="upload" disabled>Upload receipt</button></div>
+<button id="end" hidden>Disconnect</button></section>
+<small>Only upload receipts you want saved on this laptop. The photo may include a printed address.</small></main>
+<script nonce="@nonce@">
+const el=id=>document.getElementById(id), msg=el('message'), img=document.querySelector('img')
+let key=location.hash.slice(1),blob=null,active=true,serial=0
+history.replaceState(null,'','/')
+async function send(route,body){
+ const res=await fetch('/'+route,{method:'POST',headers:{Authorization:'Bearer '+key},body,cache:'no-store',signal:AbortSignal.timeout(35000)})
+ if(res.status===403)throw Error()
+ return res.text()
+}
+function clearImage(){
+ blob=null;serial++;el('upload').disabled=true
+ if(img.src)URL.revokeObjectURL(img.src)
+ img.removeAttribute('src');img.hidden=true
+}
+function stop(){
+ active=false;key='';clearImage();el('end').hidden=el('picker').hidden=true
+ el('code').textContent='';el('title').textContent='Session closed'
+ msg.textContent='Scan a new QR code on the laptop to connect.'
+}
+async function start(){
+ if(!/^[a-zA-Z0-9_-]{32}$/.test(key))return stop()
+ try{
+  const pair=(await send('pair')).split(' ')
+  if(pair.length!==2)return stop()
+  key=pair[0];el('code').textContent=pair[1];el('end').hidden=false
+  msg.textContent='Approve on your laptop only if this code matches.'
+  while(active){
+   await new Promise(r=>setTimeout(r,1800))
+   if(!active)return
+   if(await send('status')==='ready'&&active){
+    el('title').textContent='Add a receipt';el('code').textContent=''
+    el('picker').hidden=false;msg.textContent='Connected. Include the date and total in the photo.'
+    return
+   }
+  }
+ }catch{stop()}
+}
+document.querySelectorAll('input').forEach(input=>input.onchange=async()=>{
+ const f=input.files[0];input.value='';if(!f)return
+ clearImage();const n=serial
+ const url=URL.createObjectURL(f)
+ try{
+  const original=new Image();original.src=url;await original.decode()
+  const scale=Math.min(1,4000/Math.max(original.naturalWidth,original.naturalHeight))
+  const c=document.createElement('canvas')
+  c.width=Math.round(original.naturalWidth*scale);c.height=Math.round(original.naturalHeight*scale)
+  c.getContext('2d').drawImage(original,0,0,c.width,c.height)
+  const jpeg=await new Promise(r=>c.toBlob(r,'image/jpeg',.94))
+  c.width=c.height=0
+  if(n!==serial)return
+  if(!jpeg||jpeg.size>15*1024*1024)throw Error()
+  blob=jpeg;img.src=URL.createObjectURL(blob);img.hidden=false
+  msg.textContent='Check that the entire receipt is legible.';el('upload').disabled=false
+ }catch{msg.textContent='Try a smaller JPEG photo.'}finally{URL.revokeObjectURL(url)}
+})
+el('upload').onclick=async()=>{
+ el('upload').disabled=true;msg.textContent='Sending…'
+ try{const response=await send('upload',blob);if(active){clearImage();msg.textContent=response}}
+ catch{stop()}
+}
+el('end').onclick=()=>{send('end').catch(()=>{});stop()}
+window.addEventListener('pagehide',stop)
+start()
+</script></html>
