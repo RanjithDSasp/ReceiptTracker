@@ -14,7 +14,13 @@ ORDER BY purchase_date
 } finally {$db.Dispose()}
 if ($DataOnly) {return $json}
 $template=Get-Content "$PSScriptRoot\dashboard\template.html" -Raw -Encoding UTF8
+$art=[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PSScriptRoot\dashboard\groceries.png"))
+$market=[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PSScriptRoot\dashboard\market.png"))
 $html=$template.Replace('/*STYLE*/',(Get-Content "$PSScriptRoot\dashboard\style.css" -Raw -Encoding UTF8)).
     Replace('/*SCRIPT*/',(Get-Content "$PSScriptRoot\dashboard\app.js" -Raw -Encoding UTF8)).
+    Replace('/*GROCERIES*/',$art).
+    Replace('/*MARKET*/',$market).
     Replace('/*ROWS*/',$json.Replace('<','\u003c'))
 Set-Content "$PSScriptRoot\Dashboard.html" $html -Encoding UTF8
+
+

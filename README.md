@@ -1,5 +1,19 @@
 ﻿# Receipt Tracker
 
+**Snap a receipt. Discover your spending story.**
+
+Choose **Scan a receipt** on the desktop homepage to select a JPEG or PNG. Use the receipt arrows to browse trips, or select a card to open the category breakdown, price chart or receipt details.
+
+## Architecture
+
+- [iPhone connection and upload flow (four-page PDF)](System%20Design/Phone%20Architecture.pdf)
+- [Windows application and data flow](System%20Design/Architecture.png)
+- [Editable diagrams and PDF (ZIP)](System%20Design/Receipt%20Tracker%20-%20Phone%20Architecture.zip)
+
+![How the iPhone connects to the Windows app](System%20Design/Phone%20Architecture.png)
+
+## Getting started
+
 Mode 1 is offline by default. For Mode 2, open **Mobile setup** once and use **Connect iPhone** only when needed. See [Mobile setup and privacy](MOBILE.md).
 
 Double-click **Start Receipt Tracker.cmd** to open the desktop dashboard. Launching again brings the same window forward and scans for changes. Minimize it to keep watching for receipts. Close it to stop. The app uses the installed Microsoft Edge WebView2 Runtime and bundled x64 controls (1.0.3537.50, license in WebView). Dashboard.html remains a separate read-only snapshot for viewing in a browser.
@@ -40,3 +54,4 @@ The importer scans Receipts for JPEG and PNG images when run. It skips identical
 Start with an empty Receipts folder. The review CSV files contain headers only. Keep personal records and generated reports out of source control. Price history groups known label variants by product and unit. Receipt detail retains the original names.
 
 For optional mobile setup, unpack Posh-ACME 4.37.0 from PowerShell Gallery into the acme folder so acme\Posh-ACME.psd1 exists. Offline tracking needs no ACME module.
+

@@ -112,6 +112,24 @@ function Invoke-DashboardAction($action) {
     switch -Regex ($action) {
         '^ready$' {$script:ready=$true;Send-Dashboard -WithData}
         '^scan$' {Invoke-Scan}
+        '^add$' {
+            $picker=[Windows.Forms.OpenFileDialog]::new()
+            try {
+                $picker.Title='Choose a receipt photo'
+                $picker.Filter='Receipt photos (*.jpg, *.jpeg, *.png)|*.jpg;*.jpeg;*.png'
+                if ($picker.ShowDialog($form) -ne 'OK') {return}
+                $file=Get-Item -LiteralPath $picker.FileName
+                if ($file.Extension -notin '.jpg','.jpeg','.png') {throw 'Choose a JPEG or PNG photo.'}
+                $folders=@(Get-ReceiptFolders)
+                if (!$folders.Count) {throw 'Receipts folder is missing.'}
+                $hash=(Get-FileHash -LiteralPath $file.FullName).Hash
+                if ($hash -notin $script:entries.Id -and $file.DirectoryName -notin $folders) {
+                    $target=Join-Path $folders[0] ("Receipt_"+[guid]::NewGuid().ToString("N")+$file.Extension)
+                    [IO.File]::Copy($file.FullName,$target,$false)
+                }
+                Invoke-Scan
+            } finally {$picker.Dispose()}
+        }
         '^export$' {
             $dlg=[Windows.Forms.SaveFileDialog]::new()
             try {
@@ -177,7 +195,7 @@ function Open-TrackerWindow {
                 param($s,$e)
                 if ($e.Source -cne $report.AbsoluteUri) {return}
                 $action=$e.TryGetWebMessageAsString()
-                if ($action -cmatch '^(ready|scan|connect|setup|export|edit:[A-F0-9]{64})$') {
+                if ($action -cmatch '^(ready|add|scan|connect|setup|export|edit:[A-F0-9]{64})$') {
                     $script:queue.Enqueue($action)
                 }
             })
@@ -240,6 +258,7 @@ try {
     [void][Windows.Forms.MessageBox]::Show($_.Exception.Message,'Receipt Tracker could not start')
     exit 1
 } finally {$wake.Dispose()}
+
 
 
 
